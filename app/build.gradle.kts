@@ -48,8 +48,8 @@ dependencies {
     implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.squareup.retrofit2:converter-gson:2.9.0")
     implementation("com.google.code.gson:gson:2.10.1")
-    implementation("androidx.compose.ui:ui:1.5.1")
-    implementation("androidx.compose.material3:material3:1.1.1")
+    implementation("androidx.compose.ui:ui:1.9.4")
+    implementation("androidx.compose.material3:material3:1.4.0")
     implementation("androidx.navigation:navigation-compose:2.9.5")
     implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.9.4")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2")
@@ -60,8 +60,8 @@ dependencies {
 }
 configurations.all {
     resolutionStrategy {
-        force("androidx.compose.ui:ui:1.5.1")
-        force("androidx.compose.ui:ui-util:1.5.1")  // Force ui-util to match
-        force("androidx.compose.material3:material3:1.1.1")
+        force("androidx.compose.ui:ui:1.9.4")
+        force("androidx.compose.ui:ui-util:1.9.4")  // Force ui-util to match
+        force("androidx.compose.material3:material3:1.4.0")
     }
 }
