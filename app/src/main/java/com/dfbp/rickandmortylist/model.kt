@@ -1,5 +1,7 @@
 package com.dfbp.rickandmortylist
 
+// Modelo de los persojaes, aqui se indica cada valor que tienelos personajes
+//para organizarlos en la lista
 data class CharacterResponse(
     val info: Info,
     val results: List<Character>

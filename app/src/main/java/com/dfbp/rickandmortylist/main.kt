@@ -2,19 +2,20 @@ package com.dfbp.rickandmortylist
 
 import kotlinx.coroutines.runBlocking
 
+
+/* Prueba principal Revision en consola si se esta extrayendo los personajes
+    Crea una copia de la lista para poder modificarla
+    ya que en la API la lista es solo lectura
+*/
 fun main(): kotlin.Unit = runBlocking {
     val repo = CharactersRepo
-
-    // Fetch characters from API
     repo.fetchAndStoreCharacters()
 
-    // Read: Display all characters
     println("All characters:")
     repo.getAllCharacters().forEach { println("${it.id}: ${it.name} - ${it.status}") }
 
-    // Create: Add a fake character
     val fakeCharacter = Character(
-        id = 999, // Use a high ID to avoid conflicts
+        id = 999, // ID alta para evitar conflictos
         name = "Fake Character",
         status = "Alive",
         species = "Alien",

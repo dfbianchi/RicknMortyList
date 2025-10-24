@@ -10,16 +10,27 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 
+/*
+Las pantallas de la UI aqui se muestra la lista, se organiza el buscador, y el menu de agregar personaje
+ */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CharacterListScreen(navController: NavController, viewModel: CharacterViewModel) {
     val characters by viewModel.characters.collectAsState()
+    val searchQuery by viewModel.searchQuery.collectAsState()
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Text("Rick and Morty Characters", style = MaterialTheme.typography.headlineMedium)
+        Text("Rick and Morty Personajes", style = MaterialTheme.typography.headlineMedium)
         Spacer(modifier = Modifier.height(16.dp))
         Button(onClick = { navController.navigate("form/-1") }) { // -1 for new
-            Text("Add New Character")
+            Text("Nuevo Personaje")
         }
+        OutlinedTextField(
+            value = searchQuery,
+            onValueChange = { viewModel.updateSearchQuery(it) },
+            label = { Text("Busqueda por nombre") },
+            modifier = Modifier.fillMaxWidth()
+        )
         Spacer(modifier = Modifier.height(16.dp))
         LazyColumn {
             items(characters) { character ->
@@ -33,11 +44,11 @@ fun CharacterListScreen(navController: NavController, viewModel: CharacterViewMo
                             Text("${character.species} - ${character.status}")
                         }
                         Button(onClick = { navController.navigate("form/${character.id}") }) {
-                            Text("Edit")
+                            Text("Editar")
                         }
                         Spacer(modifier = Modifier.width(8.dp))
                         Button(onClick = { viewModel.deleteCharacter(character.id) }) {
-                            Text("Delete")
+                            Text("Borrar")
                         }
                     }
                 }
@@ -46,14 +57,17 @@ fun CharacterListScreen(navController: NavController, viewModel: CharacterViewMo
     }
 }
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun CharacterFormScreen(navController: NavController, viewModel: CharacterViewModel, characterId: Int?) {
     var name by remember { mutableStateOf("") }
     var species by remember { mutableStateOf("") }
     var status by remember { mutableStateOf("") }
     var gender by remember { mutableStateOf("") }
+    var expanded by remember { mutableStateOf(false) }
+    val statusOptions = listOf("Vivo", "Muerto","Desconocido")
 
-    // Pre-fill if editing
+
     LaunchedEffect(characterId) {
         if (characterId != null && characterId != -1) {
             val character = viewModel.characters.value.find { it.id == characterId }
@@ -67,12 +81,38 @@ fun CharacterFormScreen(navController: NavController, viewModel: CharacterViewMo
     }
 
     Column(modifier = Modifier.fillMaxSize().padding(16.dp)) {
-        Text(if (characterId == -1) "Create Character" else "Edit Character", style = MaterialTheme.typography.headlineMedium)
+        Text(if (characterId == -1) "Crear Personaje" else "Editar Personaje", style = MaterialTheme.typography.headlineMedium)
         Spacer(modifier = Modifier.height(16.dp))
-        OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Name") })
-        OutlinedTextField(value = species, onValueChange = { species = it }, label = { Text("Species") })
-        OutlinedTextField(value = status, onValueChange = { status = it }, label = { Text("Status") })
-        OutlinedTextField(value = gender, onValueChange = { gender = it }, label = { Text("Gender") })
+        OutlinedTextField(value = name, onValueChange = { name = it }, label = { Text("Nombre") })
+        OutlinedTextField(value = species, onValueChange = { species = it }, label = { Text("Especie") })
+        ExposedDropdownMenuBox(
+            expanded = expanded,
+            onExpandedChange = { expanded = !expanded }
+        ) {
+            OutlinedTextField(
+                value = status,
+                onValueChange = {},
+                label = { Text("Estado") },
+                readOnly = true,
+                trailingIcon = { ExposedDropdownMenuDefaults.TrailingIcon(expanded = expanded) },
+                modifier = Modifier.menuAnchor()
+            )
+            ExposedDropdownMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false }
+            ) {
+                statusOptions.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(option) },
+                        onClick = {
+                            status = option
+                            expanded = false
+                        }
+                    )
+                }
+            }
+        }
+        OutlinedTextField(value = gender, onValueChange = { gender = it }, label = { Text("Genero") })
         Spacer(modifier = Modifier.height(16.dp))
         Button(onClick = {
             val character = Character(
@@ -89,10 +129,12 @@ fun CharacterFormScreen(navController: NavController, viewModel: CharacterViewMo
                 url = "",
                 created = ""
             )
-            if (characterId == -1) viewModel.createCharacter(character) else viewModel.updateCharacter(characterId!!, character)
+            if (characterId == -1) viewModel.createCharacter(character) else viewModel.updateCharacter(
+                characterId!!,
+                character)
             navController.popBackStack()
         }) {
-            Text("Save")
+            Text("Guardar")
         }
     }
 }

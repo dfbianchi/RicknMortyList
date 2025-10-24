@@ -5,6 +5,9 @@ import retrofit2.converter.gson.GsonConverterFactory
 import retrofit2.http.GET
 import retrofit2.http.Query
 
+/*Llamado Principal de la APi
+
+ */
 interface RickAndMortyApi {
     @GET("character")
     suspend fun getCharacters(@Query("page") page: Int = 1): CharacterResponse
