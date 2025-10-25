@@ -30,14 +30,13 @@ fun main(): kotlin.Unit = runBlocking {
     )
     repo.createCharacter(fakeCharacter)
 
-    // Update: Modify the fake character
+
     val updatedFake = fakeCharacter.copy(name = "Updated Fake Character")
     repo.updateCharacter(999, updatedFake)
 
-    // Delete: Remove the fake character
     repo.deleteCharacter(999)
 
-    // Read again to confirm changes
+
     println("Characters after operations:")
     repo.getAllCharacters().forEach { println("${it.id}: ${it.name}") }
 }
